@@ -1,0 +1,4 @@
+expo.modules.appblocker
+string app_blocker_service_description
+string app_blocker_service_label
+xml app_blocker_accessibility_service
