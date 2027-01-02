@@ -5,7 +5,8 @@ import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { QrImage, type QrImageHandle } from '@/components/QrCode';
 import { QrScanner } from '@/components/QrScanner';
-import { Button, Card, Notice, colors } from '@/components/ui';
+import { Button, Card, Notice } from '@/components/ui';
+import { type Colors, useThemedStyles } from '@/lib/theme';
 import { useBlocker } from '@/lib/useBlocker';
 
 type Mode =
@@ -15,6 +16,7 @@ type Mode =
   | { kind: 'scanned'; code: string };
 
 export default function QrSetup() {
+  const styles = useThemedStyles(createStyles);
   const { state, update } = useBlocker();
   const [mode, setMode] = useState<Mode>({ kind: 'overview' });
   const qr = useRef<QrImageHandle>(null);
@@ -115,9 +117,10 @@ export default function QrSetup() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
-  lead: { fontSize: 15, lineHeight: 22, color: colors.text },
-  label: { fontSize: 13, fontWeight: '600', color: colors.muted, textTransform: 'uppercase' },
-  code: { fontSize: 15, color: colors.text, marginTop: 6, fontFamily: 'monospace' },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { padding: 16, gap: 12 },
+    lead: { fontSize: 15, lineHeight: 22, color: colors.text },
+    label: { fontSize: 13, fontWeight: '600', color: colors.muted, textTransform: 'uppercase' },
+    code: { fontSize: 15, color: colors.text, marginTop: 6, fontFamily: 'monospace' },
+  });

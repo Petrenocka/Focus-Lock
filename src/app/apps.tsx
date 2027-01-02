@@ -11,11 +11,14 @@ import {
   View,
 } from 'react-native';
 
-import { Button, Notice, colors } from '@/components/ui';
+import { Button, Notice } from '@/components/ui';
+import { type Colors, useAppTheme, useThemedStyles } from '@/lib/theme';
 import { useBlocker } from '@/lib/useBlocker';
 import AppBlocker, { type InstalledApp } from '@modules/app-blocker';
 
 export default function Apps() {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const { state, update } = useBlocker();
   const [apps, setApps] = useState<InstalledApp[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -105,35 +108,36 @@ export default function Apps() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  pad: { paddingHorizontal: 16, paddingTop: 8 },
-  search: {
-    margin: 16,
-    marginBottom: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: colors.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    fontSize: 16,
-    color: colors.text,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, gap: 14 },
-  icon: { width: 40, height: 40 },
-  label: { flex: 1, fontSize: 16, color: colors.text },
-  box: {
-    width: 26,
-    height: 26,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  boxMark: { color: '#fff', fontWeight: '700' },
-  error: { margin: 16, color: colors.danger },
-  footer: { position: 'absolute', left: 16, right: 16, bottom: 24 },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { flex: 1 },
+    pad: { paddingHorizontal: 16, paddingTop: 8 },
+    search: {
+      margin: 16,
+      marginBottom: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: 12,
+      backgroundColor: colors.card,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+      fontSize: 16,
+      color: colors.text,
+    },
+    row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, gap: 14 },
+    icon: { width: 40, height: 40 },
+    label: { flex: 1, fontSize: 16, color: colors.text },
+    box: {
+      width: 26,
+      height: 26,
+      borderRadius: 7,
+      borderWidth: 2,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+    boxMark: { color: '#fff', fontWeight: '700' },
+    error: { margin: 16, color: colors.danger },
+    footer: { position: 'absolute', left: 16, right: 16, bottom: 24 },
+  });

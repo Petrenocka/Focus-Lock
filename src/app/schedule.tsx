@@ -3,13 +3,16 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, Notice, colors } from '@/components/ui';
+import { Button, Card, Notice } from '@/components/ui';
+import { type Colors, useAppTheme, useThemedStyles } from '@/lib/theme';
 import { DAY_LABELS, dateToMinutes, formatMinutes, minutesToDate } from '@/lib/time';
 import { useBlocker } from '@/lib/useBlocker';
 
 type Editing = 'start' | 'end' | null;
 
 export default function Schedule() {
+  const { theme } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const { state, update } = useBlocker();
   const [start, setStart] = useState(state?.config.startMinutes ?? 9 * 60);
   const [end, setEnd] = useState(state?.config.endMinutes ?? 17 * 60);
@@ -51,6 +54,7 @@ export default function Schedule() {
         <DateTimePicker
           mode="time"
           is24Hour
+          themeVariant={theme}
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           value={minutesToDate(editing === 'start' ? start : end)}
           onChange={(event, date) => {
@@ -83,6 +87,8 @@ export default function Schedule() {
 }
 
 function TimeField(props: { label: string; minutes: number; onPress: () => void; disabled: boolean }) {
+  const { colors } = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable onPress={props.onPress} disabled={props.disabled} style={styles.timeField}>
       <Text style={styles.timeLabel}>{props.label}</Text>
@@ -93,26 +99,27 @@ function TimeField(props: { label: string; minutes: number; onPress: () => void;
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
-  row: { flexDirection: 'row' },
-  timeField: { flex: 1, alignItems: 'center', paddingVertical: 8 },
-  timeLabel: { fontSize: 13, color: colors.muted, textTransform: 'uppercase', fontWeight: '600' },
-  time: { fontSize: 40, fontWeight: '700', color: colors.primary, marginTop: 4 },
-  hint: { color: colors.muted, fontSize: 14, textAlign: 'center' },
-  sectionTitle: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 8, textTransform: 'uppercase' },
-  days: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  dayOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  dayText: { fontSize: 13, fontWeight: '600', color: colors.text },
-  dayTextOn: { color: '#fff' },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { padding: 16, gap: 12 },
+    row: { flexDirection: 'row' },
+    timeField: { flex: 1, alignItems: 'center', paddingVertical: 8 },
+    timeLabel: { fontSize: 13, color: colors.muted, textTransform: 'uppercase', fontWeight: '600' },
+    time: { fontSize: 40, fontWeight: '700', color: colors.accent, marginTop: 4 },
+    hint: { color: colors.muted, fontSize: 14, textAlign: 'center' },
+    sectionTitle: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 8, textTransform: 'uppercase' },
+    days: { flexDirection: 'row', justifyContent: 'space-between' },
+    day: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    dayOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+    dayText: { fontSize: 13, fontWeight: '600', color: colors.text },
+    dayTextOn: { color: '#fff' },
+  });

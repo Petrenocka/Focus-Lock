@@ -2,7 +2,9 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, colors } from './ui';
+import { type Colors, useThemedStyles } from '@/lib/theme';
+
+import { Button } from './ui';
 
 type Props = {
   /** Return false to reject the code; scanning resumes after a short pause. */
@@ -12,6 +14,7 @@ type Props = {
 const RETRY_DELAY_MS = 1500;
 
 export function QrScanner({ onScan }: Props) {
+  const styles = useThemedStyles(createStyles);
   const [permission, requestPermission] = useCameraPermissions();
   // A ref, not state: the camera fires many events per second for the same code.
   const busy = useRef(false);
@@ -46,22 +49,23 @@ export function QrScanner({ onScan }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#000',
-  },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    padding: 24,
-    backgroundColor: colors.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  text: { textAlign: 'center', color: colors.text, fontSize: 15 },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    frame: {
+      width: '100%',
+      aspectRatio: 1,
+      borderRadius: 16,
+      overflow: 'hidden',
+      backgroundColor: '#000',
+    },
+    center: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 16,
+      padding: 24,
+      backgroundColor: colors.card,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    text: { textAlign: 'center', color: colors.text, fontSize: 15 },
+  });

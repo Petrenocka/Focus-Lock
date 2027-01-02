@@ -2,12 +2,14 @@ import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { Card, Notice, colors } from '@/components/ui';
+import { Card, Notice } from '@/components/ui';
+import { type Colors, useThemedStyles } from '@/lib/theme';
 import { formatSchedule, formatTime } from '@/lib/time';
 import { useBlocker } from '@/lib/useBlocker';
 import AppBlocker from '@modules/app-blocker';
 
 export default function Home() {
+  const styles = useThemedStyles(createStyles);
   const { supported, state, update } = useBlocker();
 
   if (!supported || !state) {
@@ -126,6 +128,7 @@ type StepProps = {
 };
 
 function Step({ done, title, detail, href, onPress, last }: StepProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable
       onPress={onPress ?? (() => href && router.push(href))}
@@ -142,28 +145,29 @@ function Step({ done, title, detail, href, onPress, last }: StepProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
-  statusLocked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  statusTitle: { fontSize: 26, fontWeight: '700', color: colors.text },
-  statusDetail: { fontSize: 15, color: colors.muted, marginTop: 4 },
-  sectionTitle: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 8, textTransform: 'uppercase' },
-  list: { paddingVertical: 0 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
-  stepBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  stepTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-  stepDetail: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  check: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkDone: { backgroundColor: colors.success, borderColor: colors.success },
-  checkMark: { color: '#fff', fontWeight: '700' },
-  chevron: { fontSize: 24, color: colors.muted },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { padding: 16, gap: 12 },
+    statusLocked: { backgroundColor: colors.primary, borderColor: colors.primary },
+    statusTitle: { fontSize: 26, fontWeight: '700', color: colors.text },
+    statusDetail: { fontSize: 15, color: colors.muted, marginTop: 4 },
+    sectionTitle: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 8, textTransform: 'uppercase' },
+    list: { paddingVertical: 0 },
+    step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+    stepBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+    stepTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+    stepDetail: { fontSize: 13, color: colors.muted, marginTop: 2 },
+    check: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      borderWidth: 2,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    checkDone: { backgroundColor: colors.success, borderColor: colors.success },
+    checkMark: { color: '#fff', fontWeight: '700' },
+    chevron: { fontSize: 24, color: colors.muted },
+    toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  });
