@@ -6,6 +6,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.util.Base64
 import expo.modules.kotlin.exception.Exceptions
@@ -23,6 +25,8 @@ class ConfigInput : Record {
   @Field var days: List<Int> = emptyList()
   @Field var unlockCode: String? = null
   @Field var blockScreenUrl: String? = null
+  @Field var reminderEnabled: Boolean = false
+  @Field var reminderIntervalMinutes: Int = 30
 }
 
 class AppBlockerModule : Module() {
@@ -34,6 +38,11 @@ class AppBlockerModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("AppBlocker")
+
+    // Restores the alarm if Android dropped it, e.g. after a force stop.
+    OnCreate {
+      appContext.reactContext?.let { FocusReminder.reschedule(it) }
+    }
 
     AsyncFunction("getInstalledApps") { iconSize: Int ->
       val pm = context.packageManager
@@ -63,6 +72,8 @@ class AppBlockerModule : Module() {
         "days" to c.days.sorted(),
         "unlockCode" to c.unlockCode,
         "blockScreenUrl" to c.blockScreenUrl,
+        "reminderEnabled" to c.reminderEnabled,
+        "reminderIntervalMinutes" to c.reminderIntervalMinutes,
       )
     }
 
@@ -76,8 +87,11 @@ class AppBlockerModule : Module() {
           days = input.days.filter { it in 0..6 }.toSet(),
           unlockCode = input.unlockCode,
           blockScreenUrl = input.blockScreenUrl,
+          reminderEnabled = input.reminderEnabled,
+          reminderIntervalMinutes = input.reminderIntervalMinutes.coerceIn(1, 12 * 60),
         )
       )
+      FocusReminder.reschedule(context)
     }
 
     Function("getStatus") {
@@ -97,6 +111,7 @@ class AppBlockerModule : Module() {
       val s = store
       val windowEnd = s.activeWindowEnd() ?: return@Function null
       s.unlockedUntil = windowEnd
+      FocusReminder.reschedule(context)
       windowEnd.toDouble()
     }
 
@@ -115,7 +130,40 @@ class AppBlockerModule : Module() {
         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       )
     }
+
+    Function("getReminderPermissions") {
+      mapOf(
+        "notifications" to FocusReminder.canNotify(context),
+        "exactAlarms" to FocusReminder.canScheduleExact(context),
+      )
+    }
+
+    Function("openNotificationSettings") {
+      val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+          .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+      } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
+      }
+      context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    Function("openExactAlarmSettings") {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.startActivity(
+          Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri())
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+      }
+    }
+
+    // Rings once right away so the user can hear it.
+    Function("testReminder") {
+      FocusReminder.ring(context)
+    }
   }
+
+  private fun packageUri(): Uri = Uri.fromParts("package", context.packageName, null)
 
   private fun encodeIcon(drawable: Drawable, size: Int): String {
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

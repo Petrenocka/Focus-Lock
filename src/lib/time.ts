@@ -21,6 +21,13 @@ export function dateToMinutes(date: Date): number {
   return date.getHours() * 60 + date.getMinutes();
 }
 
+/** "45 min", "1 h", "1 h 30 min" */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h > 0 && `${h} h`, (m > 0 || h === 0) && `${m} min`].filter(Boolean).join(' ');
+}
+
 /** "Mon–Fri", "Every day", "Mon, Wed, Sat" ... */
 export function formatDays(days: number[]): string {
   if (days.length === 0) return 'No days';

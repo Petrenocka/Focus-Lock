@@ -26,6 +26,7 @@ function RootStack() {
         }}>
         <Stack.Screen name="index" options={{ title: 'FocusLock', headerLeft: () => <ThemeToggle /> }} />
         <Stack.Screen name="schedule" options={{ title: 'Focus hours' }} />
+        <Stack.Screen name="reminder" options={{ title: 'Refocus timer' }} />
         <Stack.Screen name="apps" options={{ title: 'Apps to block' }} />
         <Stack.Screen name="qr-setup" options={{ title: 'Unlock QR code' }} />
         <Stack.Screen name="blocked" options={{ headerShown: false, gestureEnabled: false }} />

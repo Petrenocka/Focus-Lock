@@ -19,6 +19,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
   override fun onServiceConnected() {
     super.onServiceConnected()
     store = BlockerStore(this)
+    FocusReminder.reschedule(this)
   }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {

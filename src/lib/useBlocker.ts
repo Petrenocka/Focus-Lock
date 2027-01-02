@@ -3,12 +3,17 @@ import * as Linking from 'expo-linking';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import AppBlocker, { type BlockerConfig, type BlockerStatus } from '@modules/app-blocker';
+import AppBlocker, {
+  type BlockerConfig,
+  type BlockerStatus,
+  type ReminderPermissions,
+} from '@modules/app-blocker';
 
 export type BlockerState = {
   config: BlockerConfig;
   status: BlockerStatus;
   serviceEnabled: boolean;
+  reminderPermissions: ReminderPermissions;
 };
 
 function readState(): BlockerState | null {
@@ -17,6 +22,7 @@ function readState(): BlockerState | null {
     config: AppBlocker.getConfig(),
     status: AppBlocker.getStatus(),
     serviceEnabled: AppBlocker.isServiceEnabled(),
+    reminderPermissions: AppBlocker.getReminderPermissions(),
   };
 }
 

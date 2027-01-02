@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 
 import { Card, Notice } from '@/components/ui';
 import { type Colors, useThemedStyles } from '@/lib/theme';
-import { formatSchedule, formatTime } from '@/lib/time';
+import { formatDuration, formatSchedule, formatTime } from '@/lib/time';
 import { useBlocker } from '@/lib/useBlocker';
 import AppBlocker from '@modules/app-blocker';
 
@@ -23,7 +23,7 @@ export default function Home() {
     );
   }
 
-  const { config, status, serviceEnabled } = state;
+  const { config, status, serviceEnabled, reminderPermissions } = state;
   const hasCode = !!config.unlockCode;
   const hasApps = config.blockedPackages.length > 0;
   const hasDays = config.days.length > 0;
@@ -68,6 +68,13 @@ export default function Home() {
         </Notice>
       )}
 
+      {config.enabled && config.reminderEnabled && !reminderPermissions.notifications && (
+        <Notice>
+          The refocus timer can’t ring because notifications are off for FocusLock. Open
+          “Refocus timer” below to allow them.
+        </Notice>
+      )}
+
       <Text style={styles.sectionTitle}>Setup</Text>
       <Card style={styles.list}>
         <Step
@@ -97,6 +104,21 @@ export default function Home() {
           title="Focus hours"
           detail={formatSchedule(config.startMinutes, config.endMinutes, config.days)}
           href="/schedule"
+          last
+        />
+      </Card>
+
+      <Text style={styles.sectionTitle}>Optional</Text>
+      <Card style={styles.list}>
+        <Step
+          done={config.reminderEnabled}
+          title="Refocus timer"
+          detail={
+            config.reminderEnabled
+              ? `Rings every ${formatDuration(config.reminderIntervalMinutes)} during focus time`
+              : 'Off. Rings regularly to bring you back to focus'
+          }
+          href="/reminder"
           last
         />
       </Card>

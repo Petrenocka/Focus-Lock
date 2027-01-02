@@ -16,6 +16,9 @@ data class BlockerConfig(
   val days: Set<Int>,
   val unlockCode: String?,
   val blockScreenUrl: String?,
+  val reminderEnabled: Boolean,
+  /** Minutes between rings, counted from the start of the window. */
+  val reminderIntervalMinutes: Int,
 )
 
 /**
@@ -35,6 +38,8 @@ class BlockerStore(context: Context) {
       .split(',').mapNotNull { it.trim().toIntOrNull() }.toSet(),
     unlockCode = prefs.getString(K_CODE, null),
     blockScreenUrl = prefs.getString(K_URL, null),
+    reminderEnabled = prefs.getBoolean(K_REMINDER, false),
+    reminderIntervalMinutes = prefs.getInt(K_REMINDER_INTERVAL, 30),
   )
 
   fun write(config: BlockerConfig) {
@@ -46,6 +51,8 @@ class BlockerStore(context: Context) {
       .putString(K_DAYS, config.days.sorted().joinToString(","))
       .putString(K_CODE, config.unlockCode)
       .putString(K_URL, config.blockScreenUrl)
+      .putBoolean(K_REMINDER, config.reminderEnabled)
+      .putInt(K_REMINDER_INTERVAL, config.reminderIntervalMinutes)
       .apply()
   }
 
@@ -80,6 +87,8 @@ class BlockerStore(context: Context) {
     private const val K_DAYS = "days"
     private const val K_CODE = "unlockCode"
     private const val K_URL = "blockScreenUrl"
+    private const val K_REMINDER = "reminderEnabled"
+    private const val K_REMINDER_INTERVAL = "reminderIntervalMinutes"
     private const val K_UNLOCKED_UNTIL = "unlockedUntil"
   }
 }
@@ -109,6 +118,30 @@ object Schedule {
         else -> null
       }
     }
+  }
+
+  /**
+   * The next refocus ring strictly after [now], or null if there is none. Rings fall every
+   * interval after a window starts and before it ends. Anything up to [unlockedUntil] is
+   * skipped, because unlocking ends focus for that window.
+   */
+  fun nextReminder(config: BlockerConfig, now: Long, unlockedUntil: Long): Long? {
+    if (!config.enabled || !config.reminderEnabled) return null
+    val interval = config.reminderIntervalMinutes.coerceAtLeast(1) * 60_000L
+    val after = maxOf(now, unlockedUntil)
+    val today = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.DAY_OF_WEEK) - 1
+    val overnight = if (config.endMinutes <= config.startMinutes) 1 else 0
+
+    // From yesterday (an overnight window may still be running) to this weekday next week.
+    return (-1..7)
+      .filter { (today + it + 7) % 7 in config.days }
+      .mapNotNull { offset ->
+        val start = timeOnDay(now, offset, config.startMinutes)
+        val end = timeOnDay(now, offset + overnight, config.endMinutes)
+        val count = if (after < start) 1 else (after - start) / interval + 1
+        (start + count * interval).takeIf { it < end }
+      }
+      .minOrNull()
   }
 
   private fun timeOnDay(now: Long, dayOffset: Int, minuteOfDay: Int): Long =

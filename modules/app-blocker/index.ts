@@ -13,6 +13,10 @@ export type BlockerConfig = {
   unlockCode: string | null;
   /** Deep link the native side opens when a blocked app is launched. */
   blockScreenUrl: string | null;
+  /** Optional refocus timer: ring like an alarm at an interval during focus time. */
+  reminderEnabled: boolean;
+  /** Minutes between rings, counted from the start of the window (1-720). */
+  reminderIntervalMinutes: number;
 };
 
 export type InstalledApp = {
@@ -31,6 +35,13 @@ export type BlockerStatus = {
   unlockedUntil: number;
 };
 
+export type ReminderPermissions = {
+  /** Without this the reminder cannot ring at all. */
+  notifications: boolean;
+  /** Without this Android may ring several minutes late. */
+  exactAlarms: boolean;
+};
+
 type AppBlockerNativeModule = {
   getInstalledApps(iconSize: number): Promise<InstalledApp[]>;
   getConfig(): BlockerConfig;
@@ -39,6 +50,10 @@ type AppBlockerNativeModule = {
   unlockCurrentWindow(): number | null;
   isServiceEnabled(): boolean;
   openServiceSettings(): void;
+  getReminderPermissions(): ReminderPermissions;
+  openNotificationSettings(): void;
+  openExactAlarmSettings(): void;
+  testReminder(): void;
 };
 
 /**
